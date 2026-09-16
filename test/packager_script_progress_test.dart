@@ -73,6 +73,25 @@ void main() {
     expect(request, contains("'--dark-rotation'"));
   });
 
+  test('clamps position to the transformed image edges instead of fixed one',
+      () async {
+    final app = await File('lib/src/app.dart').readAsString();
+    final packager = await File(
+      'packager/cadillac_wallpaper_packager.py',
+    ).readAsString();
+
+    expect(app, contains('_offsetLimitsForAdjustment'));
+    expect(app, contains('min: limits.minY'));
+    expect(app, contains('max: limits.maxY'));
+    expect(
+        app,
+        isNot(contains(
+            "label: '上下位置',\n              value: value.offsetY,\n              min: -1,")));
+    expect(packager, contains('requested_center_y'));
+    expect(packager, contains('min_center_y'));
+    expect(packager, contains('max_center_y'));
+  });
+
   test('keeps full panoramas sharp and detects template record mapping',
       () async {
     final script = await File(

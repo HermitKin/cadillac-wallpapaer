@@ -142,7 +142,21 @@ double _minimumZoomForProbe(ImageProbe probe) {
   return (containScale / coverScale).clamp(0.05, 1.0).toDouble();
 }
 
-_CanvasAdjustment _clampCropAdjustment(
+class _CanvasOffsetLimits {
+  const _CanvasOffsetLimits({
+    required this.minX,
+    required this.maxX,
+    required this.minY,
+    required this.maxY,
+  });
+
+  final double minX;
+  final double maxX;
+  final double minY;
+  final double maxY;
+}
+
+_CanvasOffsetLimits _offsetLimitsForAdjustment(
   _CanvasAdjustment value,
   ImageProbe probe,
 ) {
@@ -155,37 +169,56 @@ _CanvasAdjustment _clampCropAdjustment(
   final baseScale = widthScale > heightScale ? widthScale : heightScale;
   final renderedWidth = probe.width * baseScale * zoom * scaleX;
   final renderedHeight = probe.height * baseScale * zoom * scaleY;
-  final radians = rotation * 3.141592653589793 / 180;
+  final radians = rotation * math.pi / 180;
   final cosine = math.cos(radians).abs();
   final sine = math.sin(radians).abs();
   final boundsWidth = renderedWidth * cosine + renderedHeight * sine;
   final boundsHeight = renderedWidth * sine + renderedHeight * cosine;
-  final proposedCenterX = ImageProbe.ultraClearWidth / 2 +
-      value.offsetX * ImageProbe.ultraClearWidth;
-  final proposedCenterY = ImageProbe.ultraClearHeight / 2 +
-      value.offsetY * ImageProbe.ultraClearHeight;
-  final minCenterX = boundsWidth <= ImageProbe.ultraClearWidth
+  final canvasWidth = ImageProbe.ultraClearWidth.toDouble();
+  final canvasHeight = ImageProbe.ultraClearHeight.toDouble();
+  final minCenterX = boundsWidth <= canvasWidth
       ? boundsWidth / 2
-      : ImageProbe.ultraClearWidth - boundsWidth / 2;
-  final maxCenterX = boundsWidth <= ImageProbe.ultraClearWidth
-      ? ImageProbe.ultraClearWidth - boundsWidth / 2
+      : canvasWidth - boundsWidth / 2;
+  final maxCenterX = boundsWidth <= canvasWidth
+      ? canvasWidth - boundsWidth / 2
       : boundsWidth / 2;
-  final minCenterY = boundsHeight <= ImageProbe.ultraClearHeight
+  final minCenterY = boundsHeight <= canvasHeight
       ? boundsHeight / 2
-      : ImageProbe.ultraClearHeight - boundsHeight / 2;
-  final maxCenterY = boundsHeight <= ImageProbe.ultraClearHeight
-      ? ImageProbe.ultraClearHeight - boundsHeight / 2
+      : canvasHeight - boundsHeight / 2;
+  final maxCenterY = boundsHeight <= canvasHeight
+      ? canvasHeight - boundsHeight / 2
       : boundsHeight / 2;
-  final centerX = proposedCenterX.clamp(minCenterX, maxCenterX).toDouble();
-  final centerY = proposedCenterY.clamp(minCenterY, maxCenterY).toDouble();
+  return _CanvasOffsetLimits(
+    minX: (minCenterX - canvasWidth / 2) / canvasWidth,
+    maxX: (maxCenterX - canvasWidth / 2) / canvasWidth,
+    minY: (minCenterY - canvasHeight / 2) / canvasHeight,
+    maxY: (maxCenterY - canvasHeight / 2) / canvasHeight,
+  );
+}
+
+_CanvasAdjustment _clampCropAdjustment(
+  _CanvasAdjustment value,
+  ImageProbe probe,
+) {
+  final zoom = value.zoom.clamp(_minimumZoomForProbe(probe), 4.0).toDouble();
+  final scaleX = value.scaleX.clamp(0.25, 4.0).toDouble();
+  final scaleY = value.scaleY.clamp(0.25, 4.0).toDouble();
+  final rotation = value.rotation.clamp(-180.0, 180.0).toDouble();
+  final limits = _offsetLimitsForAdjustment(
+    value.copyWith(
+      zoom: zoom,
+      scaleX: scaleX,
+      scaleY: scaleY,
+      rotation: rotation,
+    ),
+    probe,
+  );
   return _CanvasAdjustment(
     zoom: zoom,
     scaleX: scaleX,
     scaleY: scaleY,
-    offsetX:
-        (centerX - ImageProbe.ultraClearWidth / 2) / ImageProbe.ultraClearWidth,
-    offsetY: (centerY - ImageProbe.ultraClearHeight / 2) /
-        ImageProbe.ultraClearHeight,
+    offsetX: value.offsetX.clamp(limits.minX, limits.maxX).toDouble(),
+    offsetY: value.offsetY.clamp(limits.minY, limits.maxY).toDouble(),
     rotation: rotation,
   );
 }
@@ -2123,10 +2156,8 @@ class _PreviewPanel extends StatelessWidget {
                   onSelect: () => onEditingLightChanged(true),
                   onPan: (delta) => onLightAdjustmentChanged(
                     lightAdjustment.copyWith(
-                      offsetX:
-                          (lightAdjustment.offsetX + delta.dx).clamp(-0.5, 0.5),
-                      offsetY:
-                          (lightAdjustment.offsetY + delta.dy).clamp(-0.5, 0.5),
+                      offsetX: lightAdjustment.offsetX + delta.dx,
+                      offsetY: lightAdjustment.offsetY + delta.dy,
                     ),
                   ),
                 ),
@@ -2139,10 +2170,8 @@ class _PreviewPanel extends StatelessWidget {
                   onSelect: () => onEditingLightChanged(false),
                   onPan: (delta) => onDarkAdjustmentChanged(
                     darkAdjustment.copyWith(
-                      offsetX:
-                          (darkAdjustment.offsetX + delta.dx).clamp(-0.5, 0.5),
-                      offsetY:
-                          (darkAdjustment.offsetY + delta.dy).clamp(-0.5, 0.5),
+                      offsetX: darkAdjustment.offsetX + delta.dx,
+                      offsetY: darkAdjustment.offsetY + delta.dy,
                     ),
                   ),
                 ),
@@ -2763,6 +2792,7 @@ class _CropZoomControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final minimumZoom = _minimumZoomForProbe(probe);
+    final limits = _offsetLimitsForAdjustment(value, probe);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -2805,22 +2835,22 @@ class _CropZoomControl extends StatelessWidget {
             _AdjustmentSlider(
               label: '左右位置',
               value: value.offsetX,
-              min: -1,
-              max: 1,
+              min: limits.minX,
+              max: limits.maxX,
               onChanged: (v) => onChanged(value.copyWith(offsetX: v)),
             ),
             _AdjustmentSlider(
               label: '上下位置',
               value: value.offsetY,
-              min: -1,
-              max: 1,
+              min: limits.minY,
+              max: limits.maxY,
               onChanged: (v) => onChanged(value.copyWith(offsetY: v)),
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
-          '数值可直接输入并按 Enter 应用；正角度为顺时针。人物不变形时请保持宽度和高度比例相同。',
+          '数值可直接输入并按 Enter 应用；位置范围会随图片大小和角度自动延伸到真实边缘，不再固定为 ±1。',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: _AppColors.secondaryText,
               ),
@@ -2846,6 +2876,14 @@ class _AdjustmentControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final minimumZoom = probe == null ? 0.05 : _minimumZoomForProbe(probe!);
+    final limits = probe == null
+        ? const _CanvasOffsetLimits(
+            minX: -10,
+            maxX: 10,
+            minY: -10,
+            maxY: 10,
+          )
+        : _offsetLimitsForAdjustment(value, probe!);
     void change(_CanvasAdjustment adjustment) {
       onChanged(
         probe == null ? adjustment : _clampCropAdjustment(adjustment, probe!),
@@ -2910,15 +2948,15 @@ class _AdjustmentControls extends StatelessWidget {
             _AdjustmentSlider(
               label: '左右位置',
               value: value.offsetX,
-              min: -0.5,
-              max: 0.5,
+              min: limits.minX,
+              max: limits.maxX,
               onChanged: (v) => change(value.copyWith(offsetX: v)),
             ),
             _AdjustmentSlider(
               label: '上下位置',
               value: value.offsetY,
-              min: -0.5,
-              max: 0.5,
+              min: limits.minY,
+              max: limits.maxY,
               onChanged: (v) => change(value.copyWith(offsetY: v)),
             ),
           ],

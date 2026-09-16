@@ -14,26 +14,31 @@
 
 Cadillac 壁纸、凯迪拉克车机壁纸、凯迪拉克壁纸打包、车机 OTA 壁纸、Cadillac wallpaper packager、Flutter desktop、macOS、Windows、`.cwtheme`、Android 联动主题包、足球模板。
 
-## 当前版本
+## 下载
 
-当前源码版本为 `1.4.1+15`。Windows 可执行程序可在本仓库后续发布的
-[Releases](https://github.com/HermitKin/cadillac-wallpapaer/releases) 中下载；仓库首页的
-`Source code` 压缩包仅供开发使用，不能代替完整 Windows 发布包。
+从 [GitHub 最新 Release](https://github.com/HermitKin/cadillac-wallpapaer/releases/latest) 下载桌面程序。
+
+| 系统 | 下载文件 |
+| --- | --- |
+| Windows x64 | `CadillacPackager-windows-x64-v1.4.2.zip` |
+| 完整源码 | `CadillacPackager-v1.4.2-portable-source.zip` |
+| 六套模板 | `CadillacPackager-6-original-templates.zip` |
+
+请下载上表中的 release assets。Release 页面里的 `Source code` 压缩包是源码包，不是可直接运行的桌面程序。
 
 ## 功能
 
 - 标准 OTA 模式：选择白天和黑夜两张 JPG、JPEG 或 PNG 图片，输出 OTA zip 和对应的 report JSON。
-- 超清处理：`8960x1320` 输入采用原生尺寸直通；其他尺寸只进行一次高质量绘制。
-- 非破坏性裁切：载入完整原图后，可预览并调整整体缩放、宽度比例、高度比例、水平/垂直位置。
-- 自由旋转：支持 `-180°` 到 `180°`，数值可以直接输入，正角度为顺时针。
-- 手动数值输入：缩放、宽高比例、角度和位置都可直接输入，按回车或离开输入框后应用。
+- 超清处理：`8960x1320` 输入采用原生尺寸直通，不执行重复缩放；其他尺寸只进行一次高质量缩放/裁切。
 - 最高画质编码：KZB 主纹理默认使用 ASTC `-exhaustive` 和照片感知优化。ASTC 8×8 是车机模板规定的固定有损纹理格式，因此无法逐像素无损，但程序不会再额外降低主图画质。
 - Android 联动主题包模式：选择白天/黑夜主图并填写主题信息，输出 `.cwtheme`，同时保存到桌面端本地主题库。
 - 基于 report 的校验展示：zip 完整性、PNG 尺寸/alpha、preview alpha 是否复用模板、KZB size、KZB record offset、`rec0`、透明 RGB 规则、KZB/VCD 拼接 MAE。
 - 支持 macOS 桌面构建，包括 Intel 和 Apple Silicon。
 - 支持 Windows x64 桌面构建。
 - 支持拖拽导入图片、进度日志、路径脱敏、打包后快速打开输出文件夹。
-- 内置并适配六套模板：`BFA3`、`C59D`、`1DE0`、`9ADA`、`36DB`、`485E`。
+- 支持自由旋转、整体缩放、宽高比例和 X/Y 位置直接输入。
+- 位置范围按图片变换后的真实边缘动态计算，放大后允许数值超过 `1`。
+- 内置 BFA3、C59D、1DE0、9ADA、36DB、485E 六套模板映射。
 
 ## 主题包结构
 
@@ -54,7 +59,7 @@ cwtheme/
 
 ## 内置模板和可选覆盖
 
-应用内置以下六套模板：
+应用内置六套模板：
 
 ```text
 BFA3A0F4596C4C57A6BCDC1EB3348932
@@ -85,8 +90,7 @@ export CADILLAC_DARK_DIM_MASK=/path/to/dark_dim_alpha_fixed_smoothed_used.png
 
 Windows 下可以在 `cmd.exe` 中使用 `set NAME=value`，或在 PowerShell 中使用 `$env:NAME="value"`。
 
-注意：不同原车包的 KZB record 映射可能不同。内置模板已经分别配置；通过
-`CADILLAC_INPUT_ZIP` 使用未知模板时，仍需先确认其图层结构。
+注意：未知模板的 KZB record 映射可能不同，使用 `CADILLAC_INPUT_ZIP` 覆盖时应先确认图层结构。
 
 ## 开发验证
 

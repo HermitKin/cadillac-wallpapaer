@@ -4,13 +4,13 @@ Cadillac Wallpaper Desktop 是一个桌面打包工具，用两张 JPG、JPEG �
 
 ## 下载哪个版本
 
-从 [GitHub 最新 Release](https://github.com/Agx58694/cadillac-wallpaper-desktop/releases/latest) 下载对应系统的 zip：
+从 [GitHub 最新 Release](https://github.com/HermitKin/cadillac-wallpapaer/releases/latest) 下载：
 
 | 系统 | 下载文件 |
 | --- | --- |
-| macOS Apple Silicon / M 系列 | [CadillacPackager-macos-universal.zip](https://github.com/Agx58694/cadillac-wallpaper-desktop/releases/latest/download/CadillacPackager-macos-universal.zip) |
-| macOS Intel | [CadillacPackager-macos-universal.zip](https://github.com/Agx58694/cadillac-wallpaper-desktop/releases/latest/download/CadillacPackager-macos-universal.zip) |
-| Windows x64 | [CadillacPackager-windows-x64.zip](https://github.com/Agx58694/cadillac-wallpaper-desktop/releases/latest/download/CadillacPackager-windows-x64.zip) |
+| Windows x64 | `CadillacPackager-windows-x64-v1.4.2.zip` |
+| 完整可修改源码 | `CadillacPackager-v1.4.2-portable-source.zip` |
+| 六套原车模板 | `CadillacPackager-6-original-templates.zip` |
 
 Release 页面里会同时出现 `Source code (zip)` 和 `Source code (tar.gz)`。这两个是源码包，不是可直接运行的桌面程序；普通用户请下载上表中的 `CadillacPackager-*.zip`。
 
@@ -30,9 +30,7 @@ xattr -dr com.apple.quarantine "/path/to/Cadillac Packager.app"
 - macOS 版本需要 Python 3 和 Pillow。
 - Windows x64 release 已内置独立打包 Runtime，通常不需要额外安装 Python/Pillow。
 
-应用已经内置当前支持的足球模板，正常下载 release 后不需要额外配置模板 zip。
-
-> 当前版本只适配足球模板这一款。其他官方主题模板结构不同，后续版本再逐步适配。
+应用已经内置 BFA3、C59D、1DE0、9ADA、36DB、485E 六套模板，正常下载 release 后不需要额外配置模板 zip。
 
 macOS 安装 Pillow：
 
@@ -48,7 +46,7 @@ py -m pip install Pillow
 
 ## 可选：覆盖模板 zip
 
-默认会使用内置足球模板。只有在需要测试兼容模板时，才通过环境变量覆盖：
+默认使用界面中选择的内置模板。只有在测试其他兼容模板时，才通过环境变量覆盖：
 
 ```bash
 CADILLAC_INPUT_ZIP=/path/to/template.zip

@@ -29,4 +29,4 @@ BFA3A0F4596C4C57A6BCDC1EB3348932 / cadi_wallpaper05111930
 
 完整中文使用说明见：
 
-https://github.com/Agx58694/cadillac-wallpaper-desktop/blob/v1.0.5/docs/usage-zh-CN.md
+https://github.com/HermitKin/cadillac-wallpapaer/blob/v1.0.5/docs/usage-zh-CN.md

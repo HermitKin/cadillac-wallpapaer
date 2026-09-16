@@ -21,6 +21,6 @@ Windows x64 版本后续补发。
 
 完整中文使用说明见：
 
-https://github.com/Agx58694/cadillac-wallpaper-desktop/blob/v1.0.0/docs/usage-zh-CN.md
+https://github.com/HermitKin/cadillac-wallpapaer/blob/v1.0.0/docs/usage-zh-CN.md
 
 当前版本只适配足球模板这一款。其他官方主题模板结构不同，后续版本再逐步适配。

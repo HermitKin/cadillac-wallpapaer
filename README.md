@@ -14,27 +14,31 @@ Chinese usage guide: [docs/usage-zh-CN.md](docs/usage-zh-CN.md).
 
 Cadillac wallpaper, Cadillac car wallpaper, Cadillac wallpaper packager, OTA wallpaper package, Flutter desktop, macOS, Windows, `.cwtheme`, Android-linked theme package, football template.
 
-## Current Version
+## Download
 
-The current source version is `1.4.1+15`. Windows binaries can be published on this
-repository's [Releases](https://github.com/HermitKin/cadillac-wallpapaer/releases) page.
-GitHub's automatically generated `Source code` archives are development sources, not
-complete ready-to-run Windows packages.
+Download the desktop app from the [latest GitHub Release](https://github.com/HermitKin/cadillac-wallpapaer/releases/latest).
+
+| Platform | Download |
+| --- | --- |
+| Windows x64 | `CadillacPackager-windows-x64-v1.4.2.zip` |
+| Portable source | `CadillacPackager-v1.4.2-portable-source.zip` |
+| Six templates | `CadillacPackager-6-original-templates.zip` |
+
+Use the release assets above. The `Source code` archives on the release page are for developers and are not ready-to-run app packages.
 
 ## Features
 
 - Standard OTA mode: select light and dark JPG, JPEG, or PNG images, then output an OTA zip and a sibling report JSON.
-- Native-resolution pipeline: exact `8960x1320` inputs bypass resampling; other sizes receive a single high-quality render pass.
-- Non-destructive crop editor operating on the full source image, with zoom, independent width/height ratios, and X/Y positioning.
-- Free rotation from `-180°` to `180°`; positive values rotate clockwise.
-- Direct numeric entry for zoom, width/height ratios, rotation, and position.
+- Native-resolution pipeline: exact `8960x1320` inputs bypass resampling; other sizes receive only one high-quality crop/resize pass.
 - Maximum-quality encoding: KZB textures default to ASTC `-exhaustive` with perceptual photo optimization. The vehicle template mandates lossy ASTC 8x8, so pixel-lossless storage is impossible, but the app adds no avoidable degradation to the main texture.
 - Android-linked theme mode: select light/dark masters plus theme metadata, then output a `.cwtheme` package and save it in the local desktop theme library.
 - Report-driven validation UI for zip integrity, PNG size/alpha, preview alpha reuse, KZB size/record offsets, `rec0`, transparent RGB rules, and KZB/VCD stitch MAE.
 - macOS desktop support for Intel and Apple Silicon builds.
 - Windows x64 desktop support.
 - Drag-and-drop image import, progress logs, path redaction, and quick open-output-folder actions.
-- Six bundled template profiles: `BFA3`, `C59D`, `1DE0`, `9ADA`, `36DB`, and `485E`.
+- Free rotation plus direct numeric entry for zoom, width/height ratios, and X/Y position.
+- Position ranges are calculated from the transformed image edges and may exceed `1` after scaling.
+- Six bundled mappings: BFA3, C59D, 1DE0, 9ADA, 36DB, and 485E.
 
 ## Theme Package Format
 
@@ -86,9 +90,7 @@ export CADILLAC_DARK_DIM_MASK=/path/to/dark_dim_alpha_fixed_smoothed_used.png
 
 On Windows use `set NAME=value` in `cmd.exe` or `$env:NAME="value"` in PowerShell.
 
-Different factory packages may use different KZB record mappings. The bundled templates
-have dedicated profiles; an unknown package supplied through `CADILLAC_INPUT_ZIP` must be
-checked before use.
+Unknown templates may use different KZB record mappings. Verify their layer structure before using `CADILLAC_INPUT_ZIP`.
 
 ## Development
 

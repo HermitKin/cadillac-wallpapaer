@@ -192,14 +192,34 @@ def prepare_full_texture(
             fillcolor=(0, 0, 0, 0),
         )
     rendered_width, rendered_height = rendered.size
-    left = round(
-        (kzb.KZB_TEXTURE_WIDTH - rendered_width) / 2
-        + adjustment.offset_x * kzb.KZB_TEXTURE_WIDTH
+    canvas_width = kzb.KZB_TEXTURE_WIDTH
+    canvas_height = kzb.KZB_TEXTURE_HEIGHT
+    min_center_x = (
+        rendered_width / 2
+        if rendered_width <= canvas_width
+        else canvas_width - rendered_width / 2
     )
-    top = round(
-        (kzb.KZB_TEXTURE_HEIGHT - rendered_height) / 2
-        + adjustment.offset_y * kzb.KZB_TEXTURE_HEIGHT
+    max_center_x = (
+        canvas_width - rendered_width / 2
+        if rendered_width <= canvas_width
+        else rendered_width / 2
     )
+    min_center_y = (
+        rendered_height / 2
+        if rendered_height <= canvas_height
+        else canvas_height - rendered_height / 2
+    )
+    max_center_y = (
+        canvas_height - rendered_height / 2
+        if rendered_height <= canvas_height
+        else rendered_height / 2
+    )
+    requested_center_x = canvas_width / 2 + adjustment.offset_x * canvas_width
+    requested_center_y = canvas_height / 2 + adjustment.offset_y * canvas_height
+    center_x = max(min_center_x, min(max_center_x, requested_center_x))
+    center_y = max(min_center_y, min(max_center_y, requested_center_y))
+    left = round(center_x - rendered_width / 2)
+    top = round(center_y - rendered_height / 2)
     fully_covers = (
         abs(rotation) <= 0.0001
         and

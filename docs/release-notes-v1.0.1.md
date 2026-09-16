@@ -19,4 +19,4 @@ Windows x64 版本后续补发。
 
 完整中文使用说明见：
 
-https://github.com/Agx58694/cadillac-wallpaper-desktop/blob/v1.0.1/docs/usage-zh-CN.md
+https://github.com/HermitKin/cadillac-wallpapaer/blob/v1.0.1/docs/usage-zh-CN.md
